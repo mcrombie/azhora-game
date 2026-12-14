@@ -6,6 +6,8 @@ and [Lizeemi source trace](../portfolio-demo.md#engineering-source-trace).
 The current Story uses the implemented independent campaign in `src/simulation/`;
 the original Drent/Solis adventure remains a separate development route.
 
+For changes to the current game, follow the [runtime walkthrough and task map](runtime.md). The [documentation guide](../README.md) separates current instructions, release records and design notes.
+
 The sections below retain the October 6 reorganization record and subsequent
 development notes. The Solis walkthrough refers to the original adventure's
 chapter numbering, not the current launcher’s Chapter 1: Lizeemi War.

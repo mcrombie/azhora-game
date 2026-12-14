@@ -1,4 +1,6 @@
 [
+  "tests/launch-request.test.js",
+  "tests/exploration-saves.test.cjs",
   "tests/tree-species.test.js",
   "tests/species-trees.test.js",
   "tests/tree-observation.test.js",

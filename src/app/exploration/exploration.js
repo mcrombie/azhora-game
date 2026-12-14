@@ -1,3 +1,10 @@
+// Plain language:
+//   Assemble one playable world and keep its active systems in sync.
+// Technical role:
+//   Connect the session clock, world, chapter hosts, input handlers and render loop. Send
+//   camera decisions to the session rig and persist progress through the selected store.
+
+import { createCameraRig } from './camera-rig.js';
 import {createHarborHost} from './harbor-host.js';
 import {horizontalHeading} from '../../gameplay/movement/facing.js';
 import {createBirdingHost} from './birding-host.js';
@@ -13,9 +20,6 @@ import {hexAt,TRANSFORM,regionAt} from '../../world/terrain/region-world.js';
 import {canStand,canSwim} from '../../gameplay/movement/locomotion.js';
 import {loadExplorationWorld} from './world-adapter.js';
 import {explorationMovement} from './movement.js';
-import {createCameraObstruction} from './camera-obstruction.js';
-import {createConversationCamera} from './conversation-camera.js';
-import {lookoutCamera} from './lookout-panorama.js';
 import {lookoutChart} from './lookout-chart.js';
 import {START} from './checkpoint.js';
 import {createTowerState,TOWER_SPAWN,TOWER_EXIT} from './tower-state.js';
@@ -82,7 +86,7 @@ export async function startExploration({saved,warSaved=null,warMode=false,hearth
   const hemisphere=new THREE.HemisphereLight(0xf0f2d8,0x53644b,1.65);scene.add(hemisphere);
   const sun=new THREE.DirectionalLight(0xffe6ba,2.1);sun.position.set(-100,180,70);scene.add(sun);
   const loading=message=>{$('loading-message').textContent=message;console.log('EXPLORATION_LOADING '+message);};
-  let minoraFall=null,chapterMusic=null,chapterAutoplay=null,chapter=null,towerState=warMode||chapterMode?createTowerState(chapterMode?chapterSaved:warSaved):null,tower=null,guildWizards=null,workshop=null,council=null,pigeons=null,birding=null,lookoutView=null,lookoutTime=0;
+  let minoraFall=null,chapterMusic=null,chapterAutoplay=null,chapter=null,towerState=warMode||chapterMode?createTowerState(chapterMode?chapterSaved:warSaved):null,tower=null,guildWizards=null,workshop=null,council=null,pigeons=null,birding=null,lookoutView=null;
   function boundedWarSave(data,opening){
     if(data&&opening?.room==='tower'){const restored=restoreSanctuaryPosition(data.position);if(restored!==data.position)data={...data,position:restored};}
     return warMode&&data&&!opening.inside&&!allowsRegion(launch,regionAt(data.position.x,data.position.z).id)
@@ -111,8 +115,6 @@ export async function startExploration({saved,warSaved=null,warMode=false,hearth
   // Touch controls for a phone (8 October 2026; src/app/exploration/exploration-touch.js): a stick and buttons that
   // press the keys read below, a finger on the view to look; `touch.sync` once a frame, `touch.steer` for travel.
   const touch=createExplorationTouch({document,keys,search:location.search,coarse:!!globalThis.matchMedia?.('(pointer: coarse)').matches,onTakeControl:()=>stopAutoplay()});
-  const combatAim=new THREE.Vector3();
-  const focus=new THREE.Vector3(),desired=new THREE.Vector3(),cameraOffset=new THREE.Vector3(0,1.55,0);
 
   function autoplayActive(){return !!(chapterAutoplay?.state().active||campaignAutoplay?.state().active||autoplay?.state().active||journey?.state().active);}
   function stopAutoplay(){chapterAutoplay?.stop();autoplay?.stop();journey?.stop();campaignAutoplay?.stop();}
@@ -349,73 +351,22 @@ export async function startExploration({saved,warSaved=null,warMode=false,hearth
     catch(error){setMode('pause');notice('This region could not load: '+error.message);}
     finally{clearInterval(progress);$('loading-screen').hidden=true;lastCrossing={region:region.name,ms:Math.round(performance.now()-started),jobs:world.loading.state().jobs.map(j=>({id:j.id,buildMs:Math.round(j.buildMs-(before.get(j.id)??0))})).filter(j=>j.buildMs>0).sort((a,b)=>b.buildMs-a.buildMs)};console.log('EXPLORATION_CROSSING '+JSON.stringify(lastCrossing));}
   }
-  let cameraYaw=yaw;const followOffset=new THREE.Vector3(),cameraObstruction=createCameraObstruction(world);
-  const conversationCamera=createConversationCamera(camera,cameraObstruction);
+  const cameraRig = createCameraRig({world, camera, actor, position, shadow, initialYaw:yaw, $});
   function updateCamera(snap=false,dt=1/60){
-    const shot=minoraFall?.camera();if(shot){camera.position.copy(shot.position);camera.lookAt(shot.target.x,shot.target.y,shot.target.z);camera.fov=shot.fov;camera.updateProjectionMatrix();return;}
-    const blend=1-Math.exp(-10*dt);
-    const panoramic=towerState?.room==='lookout'&&mode==='briefing'&&!!lookoutView;
-    const guildSpeaker=mode==='briefing'?guildWizards?.speaker():null;
-    const harborSpeaker=mode==='briefing'?harbor?.speaker():null;
-    const residentSpeaker=mode==='briefing'?residentHost?.speaker():null;
-    const stableSpeaker=mode==='briefing'?(guildSpeaker??harborSpeaker??stable?.speaker()):null;
-    const closeConversation=mode==='briefing'&&(stableSpeaker||residentSpeaker||courierView);
-    const exhibit=mode==='briefing'?workshop?.view():null;
-    const mirrorView=exhibit?.id==='borrow-face';
-    actor.group.visible=!panoramic&&(!exhibit||mirrorView);
-    if(!closeConversation||panoramic||exhibit)conversationCamera.reset();
-    const fov=panoramic?lookoutCamera(lookoutView).fov:55;
-    if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix();}
-    if(panoramic){
-      if(windowActive)lookoutTime+=dt;
-      const {eye,target}=lookoutCamera(lookoutView,lookoutTime);
-      camera.position.set(eye.x,eye.y,eye.z);camera.lookAt(target.x,target.y,target.z);shadow.visible=false;return;
-    }
-    if(exhibit){
-      if(mirrorView){
-        // Stay beside the visitor: both their body and its true reflection remain
-        // visible while trying an appearance. The observation card sits at right.
-        actor.group.rotation.y=Math.atan2(exhibit.x-position.x,exhibit.z-position.z);
-        const narrow=innerWidth<=650;
-        camera.position.set(exhibit.x+2.1,exhibit.y+3.1,exhibit.z-8.1);
-        camera.lookAt(exhibit.x-(narrow?0:1.7),exhibit.y+(narrow?1:2.65),exhibit.z-.7);return;
-      }
-      // Authored, unobstructed workbench views. Keep the object beside its
-      // observation card and frame the whole golem, including moving hands.
-      const narrow=innerWidth<=650,reach=exhibit.viewDistance??(exhibit.id==='golem'?5.6:4.3);
-      desired.set(exhibit.x,exhibit.y+(exhibit.eyeY??(exhibit.id==='golem'?3.2:3.7)),exhibit.z+exhibit.front*reach);
-      focus.set(exhibit.x+(narrow?0:exhibit.front*(exhibit.id==='golem'?1.35:1.0)),exhibit.y+exhibit.aimY-(narrow?1.1:0),exhibit.z);
-      camera.position.copy(desired);camera.lookAt(focus);shadow.visible=false;return;
-    }
-    if(closeConversation){
-      const p=closeConversation,dialog=$(guildSpeaker?'guild-wizard-dialog':harborSpeaker?'harbor-dialog':stableSpeaker?'stable-lesson':residentSpeaker?'resident-dialog':'taleth-letter-dialog');
-      actor.group.rotation.y=Math.atan2(p.x-position.x,p.z-position.z);
-      conversationCamera.update({hero:actor.group.position,speaker:p,width:innerWidth,height:innerHeight,
-        speakerHeight:residentSpeaker?.id==='canerd-sacred-oak'?4.8:guildSpeaker||harborSpeaker||residentSpeaker?1.95:stableSpeaker?1.4:.5,
-        ...(residentSpeaker?.id==='canerd-sacred-oak'?{backWeight:.28,sideWeight:1}:{}),
-        dialogRect:dialog?.querySelector('.tower-dialog-card')?.getBoundingClientRect(),
-        ignoreCollider:guildSpeaker?c=>c.kind==='guild-wizard'&&c.id===guildWizards.state().id:undefined});
-      return;
-    }
-    if(mode==='chronicle'){
-      desired.set(TOWER.x+7,TOWER.y+7,TOWER.z+1);
-      if(snap)camera.position.copy(desired);else camera.position.lerp(desired,blend);
-      camera.lookAt(TOWER.x+1,TOWER.y+2,TOWER.z-6.5);return;
-    }
-    const target=mode==='skirmish'?skirmish?.cameraTarget():null;
-    if(target&&!drag){const targetYaw=Math.atan2(position.x-target.x,position.z-target.z),turn=Math.atan2(Math.sin(targetYaw-yaw),Math.cos(targetYaw-yaw));yaw+=Math.max(-2*dt,Math.min(2*dt,turn*(1-Math.exp(-6*dt))));}
-    const aimWeight=target&&!drag?Math.min(.18,2/Math.max(.01,Math.hypot(target.x-position.x,target.z-position.z))):0;
-    const aim=new THREE.Vector3(target?(target.x-position.x)*aimWeight:0,0,target?(target.z-position.z)*aimWeight:0);
-    if(snap)combatAim.copy(aim);else combatAim.lerp(aim,blend);
-    cameraYaw=snap?yaw:cameraYaw+Math.atan2(Math.sin(yaw-cameraYaw),Math.cos(yaw-cameraYaw))*blend;
-    focus.copy(actor.group.position).add(cameraOffset);
-    desired.set(focus.x+Math.sin(cameraYaw)*Math.cos(pitch)*distance,focus.y+Math.sin(pitch)*distance,focus.z+Math.cos(cameraYaw)*Math.cos(pitch)*distance);
-    // Keep the same wall-safe probe positions, with one local collision query.
-    const clip=cameraObstruction(focus,desired);if(clip<1)desired.lerpVectors(focus,desired,clip);
-    desired.y=Math.max(desired.y,world.heightAt(desired.x,desired.z)+.6);
-    if(snap||desired.distanceTo(focus)<followOffset.length())followOffset.copy(desired).sub(focus);else followOffset.lerp(desired.clone().sub(focus),blend);
-    camera.position.copy(focus).add(followOffset);camera.position.y=Math.max(camera.position.y,world.heightAt(camera.position.x,camera.position.z)+.6);camera.lookAt(focus.clone().add(combatAim));
-    world.caricasStandards?.updateCamera?.(camera,position);
+    const shot=minoraFall?.camera();
+    const briefing=!shot && mode==='briefing';
+    const guildSpeaker=briefing?guildWizards?.speaker():null;
+    const harborSpeaker=briefing?harbor?.speaker():null;
+    const residentSpeaker=briefing?residentHost?.speaker():null;
+    const stableSpeaker=briefing?(guildSpeaker??harborSpeaker??stable?.speaker()):null;
+    yaw=cameraRig.update({
+      snap, dt, yaw, pitch, distance, drag, mode, shot, windowActive,
+      atLookout:towerState?.room==='lookout', lookoutView,
+      guildSpeaker, harborSpeaker, residentSpeaker, stableSpeaker, courierView,
+      exhibit:briefing?workshop?.view():null,
+      target:!shot&&mode==='skirmish'?skirmish?.cameraTarget():null,
+      guildWizardId:()=>guildWizards.state().id,
+    });
   }
   function step(dt,skyDt=dt){
     soundtrack?.tick(skyDt);
@@ -522,7 +473,7 @@ export async function startExploration({saved,warSaved=null,warMode=false,hearth
     if(mounts.kind!=='foot'||!movement.state().grounded||movement.state().swimming)throw Error('Land and dismount before fighting.');
     if(journey?.state().active||practice?.state().active){yaw=options.site?.approachHeading??0;pitch=.4;distance=options.trial?9:15;updateCamera(true);}
     if(options.pending.kind==='roadside'){options={...options,centre:options.pending.location,site:{name:'Roadside / '+options.pending.armyName,regionId:null,approachHeading:options.pending.location.yaw??0}};}
-    const controller=openWorldSkirmish({...options,scene,world,actor,position,keys,watch:()=>!!journey?.state().active||!!autoplay?.state().active||!!campaignAutoplay?.state().active,yaw:()=>cameraYaw,centre:options.centre??LIZEEM_BATTLEFIELDS[options.pending.region],site:options.site??LIZEEM_FIELD_SITES[options.pending.region]});
+    const controller=openWorldSkirmish({...options,scene,world,actor,position,keys,watch:()=>!!journey?.state().active||!!autoplay?.state().active||!!campaignAutoplay?.state().active,yaw:cameraRig.bearing,centre:options.centre??LIZEEM_BATTLEFIELDS[options.pending.region],site:options.site??LIZEEM_FIELD_SITES[options.pending.region]});
     skirmish=controller;if(!options.practice){pitch=Math.max(.36,pitch);distance=Math.max(10,distance);yaw=options.site?.approachHeading??LIZEEM_FIELD_SITES[options.pending.region]?.approachHeading??0;movement.reset(actor.group.rotation.y);updateCamera(true);}setMode('skirmish');canvas.focus();
     return {snapshot:controller.snapshot,dispose(){controller.dispose();skirmish=null;movement.reset(actor.group.rotation.y);updateLocation();}};
   }
@@ -584,7 +535,7 @@ export async function startExploration({saved,warSaved=null,warMode=false,hearth
         stable.park();mounts.reset();
         if(!await chapterTransition(null,CENTAUR_BATTLEFIELD.approach)){await finish();return false;}
         setMode('loading');
-        view=openYunethreCavalry({scene,world,actor,position,keys,yaw:()=>cameraYaw,centre:CENTAUR_BATTLEFIELD,side,mounted,rehearsal,watch,
+        view=openYunethreCavalry({scene,world,actor,position,keys,yaw:cameraRig.bearing,centre:CENTAUR_BATTLEFIELD,side,mounted,rehearsal,watch,
           onStart(){if(!rehearsal&&!chapter.state().battle.joined&&!chapter.command({type:'join',side}).ok)return false;started=true;return true;},
           onEnd(outcome){if(!rehearsal&&started)chapter.command({type:'battle-result',result:outcome.result});},
           onContinue:finish,onWithdraw:finish});
@@ -629,7 +580,7 @@ export async function startExploration({saved,warSaved=null,warMode=false,hearth
         recoverCavalry=async()=>{if(attempt)view?.withdraw();await finish();};stable.park();mounts.reset();sorcery.clear();if(rehearsal)sorcery.restore();
         if(!await chapterTransition(null,{x:centre.x,z:centre.z+(kind==='ambush'?4:-7)})){await finish();return false;}
         setMode('loading');const {openOremindiEncounter}=await import('../../content/chapters/oremindi/encounter-view.js');
-        view=openOremindiEncounter({scene,world,actor,position,keys,yaw:()=>cameraYaw,kind,centre,watch,rehearsal,
+        view=openOremindiEncounter({scene,world,actor,position,keys,yaw:cameraRig.bearing,kind,centre,watch,rehearsal,
           onStart(){if(rehearsal)return true;const r=chapter.command({type:'start-'+name});if(!r.ok)return false;attempt=r.attempt;return true;},
           onEnd(outcome){if(attempt&&!rehearsal)chapter.command({type:name+'-result',attempt,result:outcome.result,...(kind==='ambush'?{fallen:outcome.fallen,retreated:outcome.retreated}:{chiefDefeated:outcome.chiefDefeated})});},
           onContinue:finish,onWithdraw:finish,onRetry:async()=>{await finish();return startMountain({kind,rehearsal,watch});}});
@@ -638,7 +589,7 @@ export async function startExploration({saved,warSaved=null,warMode=false,hearth
     };
     chapter=createOremindiHost({saved:chapterSaved,scene,world,position,towerState:()=>towerState,mode:()=>mode,setMode,transition:chapterTransition,notice,onDirty:()=>{dirty=true;},map,onBattle:options=>startMountain(options),onJournalOpen:stopAutoplay});
     stable=createStableHost({scene,world,actor,position,mounts,movement,saved:oremindiRiding(chapterSaved),campaign:()=>chapter.residentCampaign(),inside:()=>towerState.inside,mode:()=>mode,setMode,notice,onChange(){dirty=true;refreshTravelHelp();}});
-    sorcery=createFireballHost({scene,world,actor,position,yaw:()=>cameraYaw,mode:()=>mode,inside:()=>towerState.inside,
+    sorcery=createFireballHost({scene,world,actor,position,yaw:cameraRig.bearing,mode:()=>mode,inside:()=>towerState.inside,
       canCast:()=>actor.form!=='ghost'&&mounts.kind==='foot',combat:()=>skirmish,saved:chapterSaved.sorcery,notice,onDirty(){dirty=true;}});
     minimap=createLocalMap({world,position,heading:()=>horizontalHeading(actor.group.quaternion),inside:()=>towerState.inside,mode:()=>mode,openMap,marker:()=>chapter.navigation(),chart:()=>({cells,reveal:$('reveal-all').checked}),showWarLegend:false});
     $('save-exploration').textContent='Save Chapter 3 (F5)';$('load-exploration').textContent='Load Chapter 3';$('developer-heading').textContent='Chapter 3 / The Mountain Alliance';
@@ -689,7 +640,7 @@ export async function startExploration({saved,warSaved=null,warMode=false,hearth
     tower=createTowerHost({state:()=>towerState,position,mode:()=>mode,setMode,notice,openingClock,openingForecast:()=>war.waitForecast(),campaignClock:()=>war.clock(),campaignSide:()=>war.state().campaignSide,scenario:()=>war.state().campaign.scenario,campaign:()=>war.state().campaign,onChronicle:value=>world.setChronicle(value),
       campaignChoiceRequired:()=>!towerState.briefed&&!war.state().campaignSide,onChooseCampaignSide:side=>war.chooseCampaignSide(side),
       onContinueChapter(){if(!save().ok)return;const url=new URL(location.href);for(const key of ['test','autoplay','preview','war'])url.searchParams.delete(key);url.searchParams.set('mode','yunethre');url.searchParams.set('continuation','yunethre');location.href=url.href;},
-      onTrain:enterTraining,onLookout:enter=>changeRoom(enter?'lookout':'tower'),onLookoutView:view=>{if(lookoutView!==view)lookoutTime=0;lookoutView=view;world.setLookoutView(view);updateCamera(true);},onConclude(){dirty=true;war.completeReview();updateChart();save();},
+      onTrain:enterTraining,onLookout:enter=>changeRoom(enter?'lookout':'tower'),onLookoutView:view=>{if(lookoutView!==view)cameraRig.resetLookout();lookoutView=view;world.setLookoutView(view);updateCamera(true);},onConclude(){dirty=true;war.completeReview();updateChart();save();},
       onBegin(){dirty=true;war.begin();notice(openingClock?(campaignScenario.openingBattles?'Caricas is already under attack. Time starts when you leave the tower. Bear will greet you outside with your horse.':'Caricas opens at Adventure 03:00. Time starts when you leave the tower. Bear will greet you outside with your horse.'):'The tower holds time still. Bear will greet you outside with your horse.');},onDoor:changeTower});
     workshop=createTowerWorkshopHost({state:()=>towerState,position,mode:()=>mode,setMode,demonstrate:id=>guildDisguise.demonstrate(id)||world.demonstrateWorkshop(id),guides:()=>world.guildGuides(),travel:async id=>{const at=await world.guildTravel(id);if(!at)return false;place(at,Math.PI);yaw=0;pitch=.22;distance=7;setTowerEnvironment();updateLocation();updateCamera(true);dirty=true;return true;},available:()=>!guildWizards.state().near});
     council=createCouncilHost({saved:warSaved?.council,state:()=>towerState,position,mode:()=>mode,setMode,campaign:()=>war.state().campaign,getCivicReport:()=>minoraCivicPublicReport(war.state().campaign),onDoor:changeRoom,onDirty(){dirty=true;}});
@@ -778,7 +729,7 @@ export async function startExploration({saved,warSaved=null,warMode=false,hearth
     civicHost=createMinoraCivicHost({world,position,campaign,mode:()=>mode,setMode,available,
       occupied:()=>['oremindi-interact','yunethre-interact','tower-interact','stable-interact','resident-interact','council-interact'].some(id=>$(id)&&!$(id).hidden)});
   }
-  if(combatMode)sorcery=createFireballHost({scene,world,actor,position,yaw:()=>cameraYaw,mode:()=>mode,inside:()=>false,canCast:()=>mounts.kind==='foot',combat:()=>skirmish,notice,onDirty(){}});
+  if(combatMode)sorcery=createFireballHost({scene,world,actor,position,yaw:cameraRig.bearing,mode:()=>mode,inside:()=>false,canCast:()=>mounts.kind==='foot',combat:()=>skirmish,notice,onDirty(){}});
   if(warMode||combatMode){
     practice=createOvesosPractice({
       militiaWeapon:selectedMilitiaWeapon,startingRound:()=>combatMode?selectedTrialRound():0,

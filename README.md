@@ -10,16 +10,19 @@ armies move, supplies change, battles resolve and regions change hands. Joining 
 [Development post](https://www.mcrombie.com/cromblog/azhora-iii) ·
 [Short local demo](docs/portfolio-demo.md)
 
-The current local release candidate offers **Story** (the Lizeemi War) and
-**Explore** (free exploration with progressive loading). **Continue** appears when
-compatible progress is saved. A desktop keyboard, mouse and WebGL-capable browser
-are recommended. Explore's first load can take about a minute; Story is the
-quicker introduction. This is a prototype, not a finished commercial game. Render
-publishing is manual: the browser link may run an older version until the next
-approved deployment. See the [release review](docs/portfolio-release-review.md)
-and [preparation record](docs/portfolio-preparation.md). The subsequent
-[development integration review](docs/portfolio-integration-review.md) records
-the combined Night Elf and portfolio candidate.
+The browser menu offers **Story** (the Lizeemi War) and **Explore** (free
+exploration with progressive loading). **Continue** appears when compatible
+progress is saved. Use a desktop keyboard, mouse and WebGL-capable browser.
+Story offers the quickest introduction. Explore can take several minutes to
+load on first launch.
+
+Render publishes the game manually. To identify the deployed build, compare
+the live [build fingerprint](https://azhora.onrender.com/build-info.json)
+with `artifactSha256` in `public/build-info.json` after `npm run build:web`.
+The [release review](docs/portfolio-release-review.md) and [integration
+review](docs/portfolio-integration-review.md) record earlier milestones.
+
+[Documentation guide](docs/README.md) and [runtime walkthrough](docs/architecture/runtime.md) cover the current launch paths, save rules and checks.
 
 ## Engineering worth exploring
 
