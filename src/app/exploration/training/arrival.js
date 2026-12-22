@@ -140,12 +140,12 @@ export function createStillroomSession({saved=null,store,soundtrack,onExit=()=>{
       if(event.target?.closest?.('button,input,select,dialog'))return;
       if(event.code==='F5'){event.preventDefault();view.notice(persist()?'Preparation saved.':'Saving failed.');return;}
       if(fight?.keydown(event))return;
-      if(event.repeat&&['Escape','KeyQ','KeyR','KeyF'].includes(event.code))return;
+      if(event.repeat&&['Escape','KeyC','KeyR','KeyF'].includes(event.code))return;
       if(event.code==='Escape'){event.preventDefault();keys.clear();if(fight)exploreRoom();else view.show('pause',progress.snapshot());}
       else if(event.code==='KeyR'&&fight){event.preventDefault();startTrial(round);}
-      else if(event.code==='KeyQ'&&fight){event.preventDefault();sorcery.cast();}
+      else if(event.code==='KeyC'&&fight){event.preventDefault();sorcery.cast();}
       else if(event.code==='KeyF'&&!fight){event.preventDefault();interact();}
-      else if(['KeyW','KeyA','KeyS','KeyD','KeyX','KeyF','Space','ShiftLeft','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code)){event.preventDefault();keys.add(event.code);}
+      else if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','KeyX','KeyF','Space','ShiftLeft','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.code)){event.preventDefault();keys.add(event.code);}
     });
     listen(document,'keyup',event=>keys.delete(event.code));listen(window,'blur',()=>{focused=false;keys.clear();drag=null;});listen(window,'focus',()=>{focused=true;});
     listen(canvas,'contextmenu',e=>e.preventDefault());listen(canvas,'pointerdown',e=>{if(view.active())return;canvas.focus();if(e.button===2){drag={x:e.clientX,y:e.clientY};fight?.manualCamera();}else if(e.button===0)fight?.attack();});

@@ -28,7 +28,7 @@ export async function finish(a,id){
     a.look({yaw:Math.atan2(h.x-stone.x,h.z-stone.z),pitch:.2,distance:8});
     let casts=0;
     for(let i=0;i<240&&fight(a).trialObjects.some(o=>o.id===stone.id&&o.hp>0);i++){
-      if(casts<2&&a.sorcery.state().cooldown===0){press('KeyQ');casts++;}
+      if(casts<2&&a.sorcery.state().cooldown===0){press('KeyC');casts++;}
       a.step(1/60);
     }
     assert(casts===2&&!fight(a).trialObjects.some(o=>o.id===stone.id&&o.hp>0),'Two aimed Fireballs destroy the physical ward anchor');
@@ -38,7 +38,7 @@ export async function finish(a,id){
     window.dispatchEvent(new Event('focus'));
     const h=fight(a).hero,kind=id==='web-spider'?'web':'binding';
     const web=fight(a).trialObjects.find(o=>o.kind===kind&&Math.hypot(o.x-h.x,o.z-h.z)<o.radius);assert(web,'Ground hazard exists under the stationary player');
-    press('KeyQ');
+    press('KeyC');
     for(let i=0;i<100&&fight(a).trialObjects.some(o=>o.id===web.id&&o.hp>0);i++)a.step(1/60);
     assert(!fight(a).trialObjects.some(o=>o.id===web.id&&o.hp>0),'Fireball clears silk directly underfoot');
     a.testHero.group.traverse(o=>assert([...o.position.toArray(),...o.quaternion.toArray()].every(Number.isFinite),'Casting at silk keeps the posed rig finite'));

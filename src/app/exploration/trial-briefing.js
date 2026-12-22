@@ -8,7 +8,7 @@ export function createTrialBriefing({trial,round,state,onStart,onLeave}){
   const title=document.createElement('h2');title.id='combat-trial-title';title.textContent=trial.name;
   const lesson=document.createElement('h3');lesson.textContent=trial.lesson;
   const description=document.createElement('p');description.textContent=trial.description+(trial.id==='militiaman'?` Equipment: ${trial.weapon} and shield.`:'');
-  const rules=document.createElement('p');rules.textContent='Full health and mana each round. WASD moves and faces; X strikes; hold F to block frontal blows with your staff (55% less damage); Q casts Fireball. Direction + Space dodges. T locks onto your opponent. R retries this round.';
+  const rules=document.createElement('p');rules.textContent='Full health and mana each round. WASD moves and faces; X strikes; hold F to block frontal blows with your staff (55% less damage); C casts Fireball. Direction + Space dodges. T locks onto your opponent. R retries this round.';
   const actions=document.createElement('div');actions.className='menu-actions';
   const start=document.createElement('button');start.id='combat-trial-start';start.className='primary';start.textContent='Begin round (Enter)';
   const leave=document.createElement('button');leave.id='combat-trial-leave';leave.textContent='Choose exercise';

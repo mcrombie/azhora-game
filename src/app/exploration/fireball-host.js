@@ -6,7 +6,7 @@ import {writeHud} from './hud-write.js';
 // but owns no quest, experience, skill tree or adventure combat controller.
 export function createFireballHost({scene,world,actor,position,yaw,mode,inside,canCast,combat,saved,onDirty,notice}){
   const spell=createTeresodSorcery(saved),panel=document.createElement('aside');panel.id='teresod-sorcery';
-  panel.innerHTML='<button id="teresod-fireball">Fireball / Q</button><label>Mana <span></span><meter min="0" max="100" value="100"></meter></label><small>20 mana / recovers after 4 seconds</small>';document.body.append(panel);
+  panel.innerHTML='<button id="teresod-fireball">Fireball / C</button><label>Mana <span></span><meter min="0" max="100" value="100"></meter></label><small>20 mana / recovers after 4 seconds</small>';document.body.append(panel);
   const button=panel.querySelector('button'),meter=panel.querySelector('meter'),label=panel.querySelector('span');
   const root=new THREE.Group();root.name='Teresod Fireball';scene.add(root);const shots=new Map(),sparks=new Map();
   const geometry=new THREE.IcosahedronGeometry(1,1),core=new THREE.MeshBasicMaterial({color:0xffed9a}),glow=new THREE.MeshBasicMaterial({color:0xfa6b22,transparent:true,opacity:.7,depthWrite:false});

@@ -16,7 +16,7 @@ function finish(kind){
   for(let i=0;i<18000&&!current().encounter.outcome;i++){
     const s=current().encounter;
     if(kind==='block')host().hold('KeyF',true);
-    else if(kind==='fireball'){if(i%60===1)key('KeyQ');}
+    else if(kind==='fireball'){if(i%60===1)key('KeyC');}
     else driveWorldEncounter(host(),s);
     host().step(1/60);
   }

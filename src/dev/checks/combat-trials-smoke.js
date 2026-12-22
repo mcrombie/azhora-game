@@ -218,17 +218,17 @@ export async function chooseOpponent(a){
     assert(fight(a).trial===selectBox.value&&a.practice.state().round===i,'Direct selection reaches '+selectBox.value);
     assert(a.practice.state().results.length===0,'Skipping rounds awards no victories');
     assert(a.sorcery.state().mana===100&&fight(a).hero.hp===100,'Selected opponent starts with full health and mana');
-    press('KeyQ');assert(a.sorcery.state().mana===100,'Briefing prevents casting');
+    press('KeyC');assert(a.sorcery.state().mana===100,'Briefing prevents casting');
     document.getElementById('combat-trial-start').click();a.step(1/60);
     if(['acor-wraith','acor-reed-stalker'].includes(selectBox.value))for(let step=0;step<180&&['veil','submerged'].includes(fight(a).guards[0].phase);step++)a.step(1/60);
-    press('KeyT');press('KeyQ');
-    assert(a.sorcery.state().mana===80,'Q casts a real Fireball in round '+(i+1));
+    press('KeyT');press('KeyC');
+    assert(a.sorcery.state().mana===80,'C casts a real Fireball in round '+(i+1));
     for(let step=0;step<80&&!fight(a).hero.lastStrike;step++)a.step(1/60);
     if(selectBox.value==='goblin-trapper'){
       const hit=fight(a).hero.lastStrike;
       assert(hit?.target<0&&hit.damage>0&&!fight(a).trialObjects.some(o=>o.id===hit.target&&o.hp>0),'Trapper snare absorbs the first Fireball and is destroyed');
       for(let step=0;step<120&&a.sorcery.state().cooldown>0;step++)a.step(1/60);
-      press('KeyQ');
+      press('KeyC');
       for(let step=0;step<80&&fight(a).hero.lastStrike?.at===hit.at;step++)a.step(1/60);
     }
     assert(fight(a).hero.lastStrike?.kind==='fireball'&&fight(a).guards[0].hp<fight(a).guards[0].maxHp,'Projectile hits '+selectBox.value);
@@ -246,16 +246,16 @@ export async function chooseOpponent(a){
   for(let i=0;i<600&&!fight(a).skill.staffBlocks;i++)a.step(1/60);
   assert(fight(a).hero.blocking&&fight(a).skill.staffBlocks>0,'Holding F blocks a real incoming bandit blow');
   assert(fight(a).hero.hp>80,'Staff guard reduces the bandit blow while allowing chip damage');
-  const mana=a.sorcery.state().mana;press('KeyQ');assert(a.sorcery.state().mana===mana,'Cannot cast through a raised guard');
+  const mana=a.sorcery.state().mana;press('KeyC');assert(a.sorcery.state().mana===mana,'Cannot cast through a raised guard');
   assert(document.getElementById('world-skirmish-block').getAttribute('aria-pressed')==='true','HUD reflects active staff guard');
   await capture(a);return {checks:[...checks],fight:fight(a)};
 }
 
 export async function fireballControls(a){
   window.dispatchEvent(new Event('focus'));a.hold('KeyF',false);a.step(1/60);
-  press('KeyQ');assert(a.sorcery.state().mana===80,'Releasing F enables Q');
+  press('KeyC');assert(a.sorcery.state().mana===80,'Releasing F enables C');
   press('KeyH');const frozen=JSON.stringify(a.sorcery.state().shots),mana=a.sorcery.state().mana;
-  for(let i=0;i<60;i++)a.step(1/60);press('KeyQ');
+  for(let i=0;i<60;i++)a.step(1/60);press('KeyC');
   assert(JSON.stringify(a.sorcery.state().shots)===frozen&&a.sorcery.state().mana===mana,'Help freezes projectiles and prevents spending mana');
   press('Escape');press('KeyR');document.getElementById('combat-trial-start').click();a.step(1/60);
   const guard=document.getElementById('world-skirmish-block');guard.focus();
@@ -263,7 +263,7 @@ export async function fireballControls(a){
   assert(fight(a).hero.blocking,'Keyboard activation holds the on-screen Block button');
   guard.dispatchEvent(new KeyboardEvent('keyup',{code:'Space',bubbles:true,cancelable:true}));a.step(1/60);
   assert(!fight(a).hero.blocking,'Releasing the on-screen control lowers the guard');
-  press('KeyQ');for(let i=0;i<5;i++)a.step(1/60);
+  press('KeyC');for(let i=0;i<5;i++)a.step(1/60);
   assert(a.sorcery.state().shots.length>0,'Fireball is visibly traveling before impact');
   await capture(a);return {checks:[...checks],sorcery:a.sorcery.state()};
 }

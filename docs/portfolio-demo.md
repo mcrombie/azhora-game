@@ -19,7 +19,7 @@ the demonstration. Aim for 5–8 minutes of play; exact outcomes depend on comba
    remaining travel time. At the gold battlefield boundary, press **F**, review
    the encounter, and join the main battle.
 5. Demonstrate **X / click** to strike, **F** to block, **Space + direction** to
-   dodge, **T** to lock a target, and **Q** for Fireball. **H** opens combat help.
+   dodge, **T** to lock a target, and **C** for Fireball. **H** opens combat help.
    Fight alongside the allied militia. The result may be a win or a loss; neither
    is scripted for this walkthrough.
 6. Continue from the result. Open **M** and **War log**. Point out the recorded

@@ -7,6 +7,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 async function checkJourneys({app, win, dir, errors, warTest, waitReady}) {
+  if(process.argv.includes('--movement-controls-checks')){
+    const result=await win.webContents.executeJavaScript(`import('./src/dev/checks/exploration-smoke.js').then(m=>m.checkDiagonalControls(window.__EXPLORATION__))`);
+    fs.writeFileSync(path.join(dir,'movement-controls-checks.json'),JSON.stringify({result,errors},null,2));
+    console.log(JSON.stringify({result,errors},null,2));app.exit(errors.length?1:0);return;
+  }
   const captureReaper=async()=>{
     // Isolated visual fixture enters through the actual limbo host. It is
     // not a battle simulation check and never writes this fixture to disk.

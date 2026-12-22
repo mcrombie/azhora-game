@@ -27,7 +27,7 @@ export async function victory(a){
   const dialog=document.getElementById('battle-result-dialog');assert(dialog.open&&dialog.matches(':modal'),'Victory opens a real modal pause');
   assert(document.activeElement.id==='world-skirmish-continue','Continue receives immediate keyboard focus');
   const before=JSON.stringify(fight(a)),campaign=JSON.stringify(a.war.state().campaign),mana=a.sorcery.state().mana;
-  a.hold('KeyW',true);key('KeyQ');key('Escape');for(let i=0;i<240;i++)a.step(1/60);clearCombatKeys(a);
+  a.hold('KeyW',true);key('KeyC');key('Escape');for(let i=0;i<240;i++)a.step(1/60);clearCombatKeys(a);
   assert(JSON.stringify(fight(a))===before&&JSON.stringify(a.war.state().campaign)===campaign&&a.sorcery.state().mana===mana,'Review freezes actors, campaign time and magic without dismissing the result');
   await frames();return {checks:[...checks],result:fight(a)};
 }

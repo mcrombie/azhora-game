@@ -48,9 +48,9 @@ async function fight(a,training=false){
   for(let i=0;i<18000&&read()&&!read().outcome;i++){
     const s=read();
     if(s.tutorial?.id==='block')a.hold('KeyF',true);
-    else if(s.tutorial?.id==='fireball'){if(i%60===1)key('KeyQ');}
+    else if(s.tutorial?.id==='fireball'){if(i%60===1)key('KeyC');}
     else driveWorldEncounter(a,s);
-    if(!training&&!cast&&i>90){key('KeyQ');cast=true;}
+    if(!training&&!cast&&i>90){key('KeyC');cast=true;}
     a.step(1/60);if(i%120===119)await frame();
     if(a.state().mode==='limbo')break;
   }

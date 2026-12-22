@@ -39,7 +39,7 @@ export const ADVANCED_TRIALS=Object.freeze([
   profile({id:'undead-knight',name:'Undead knight',attributes:{vitality:19,power:13,quickness:12,mobility:7},engage:2.1,guarding:true,
     weapon:'Ancient sword',defense:{type:'weapon',reduction:.65},armor:.3,labelHeight:3.25,restoration:true,
     lesson:'Interrupt the binding',description:'An ancient swordsman held together by necromancy. When wounded, he periodically lowers his blade to restore his body. A staff hit or Fireball interrupts the ritual before it can heal him.',
-    instruction:'Evade his sword and counter. When violet bindings rise and RESTORING appears, strike or cast Q before the ritual completes. Do not let him mend between exchanges.',
+    instruction:'Evade his sword and counter. When violet bindings rise and RESTORING appears, strike or cast C before the ritual completes. Do not let him mend between exchanges.',
     pattern:['grave-thrust','grave-sweep'],attacks:{
       'grave-thrust':attack('Ancient thrust',.48,.34,.11,.95,3.1,Math.PI/7,23,0xaeb3dc,{style:'thrust',cue:'THRUST / SIDESTEP'}),
       'grave-sweep':attack('Grave sweep',.64,.43,.14,1.15,3.3,Math.PI*.57,25,0xc789d3,{style:'sweep',active:.16,cue:'GRAVE SWEEP / BACK AWAY'}),

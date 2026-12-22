@@ -53,7 +53,7 @@ function complete(expected,midFall=false){
   if(expected==='bramble-goblin'){
     // A real projectile through the shared spell host, followed by normal staff
     // and dodge input. No state mutation or automatic encounter outcome.
-    key('KeyQ');assert(host().sorcery.state().mana===80,'Fireball costs the same 20 mana');
+    key('KeyC');assert(host().sorcery.state().mana===80,'Fireball costs the same 20 mana');
     host().hold('KeyF',true);for(let i=0;i<45;i++)host().step(1/60);host().hold('KeyF',false);
   }
   for(let i=0;i<7200&&!current().encounter.outcome;i++){driveWorldEncounter(host(),current().encounter);host().step(1/60);}

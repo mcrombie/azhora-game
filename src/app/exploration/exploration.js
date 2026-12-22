@@ -427,7 +427,7 @@ export async function startExploration({saved,warSaved=null,warMode=false,hearth
       event.preventDefault();event.stopImmediatePropagation();
       if(!event.repeat){if(active)stopAutoplay();else if(chapterAutoplay)chapterAutoplay.start();else campaignAutoplay?.resume();}return;
     }
-    if(active&&event.isTrusted&&['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','KeyF','KeyG','KeyH','KeyV','KeyX','KeyT','Space','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Escape','KeyM','F5','F8'].includes(event.code))stopAutoplay();
+    if(active&&event.isTrusted&&['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','KeyC','KeyF','KeyG','KeyH','KeyV','KeyX','KeyT','Space','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Escape','KeyM','F5','F8'].includes(event.code))stopAutoplay();
   },{capture:true});
   listen(document,'keydown',event=>{
     if(training){training.keydown(event);return;}
@@ -443,9 +443,9 @@ export async function startExploration({saved,warSaved=null,warMode=false,hearth
     if(event.code==='KeyP'&&autoplay&&!event.target?.closest?.('input,select,textarea,[contenteditable="true"]')){
       event.preventDefault();if(!event.repeat){if(autoplay.state().active||journey?.state().active||campaignAutoplay?.state().active)stopAutoplay();else openDeveloper();}return;
     }
-    if(['KeyT','KeyE','KeyQ','KeyH','KeyV','KeyW','KeyA','KeyS','KeyD','KeyX','Space','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Escape','KeyM','KeyF','KeyG','F5','F8'].includes(event.code))stopAutoplay();
+    if(['KeyT','KeyE','KeyQ','KeyC','KeyH','KeyV','KeyW','KeyA','KeyS','KeyD','KeyX','Space','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Escape','KeyM','KeyF','KeyG','F5','F8'].includes(event.code))stopAutoplay();
     if(mode==='encounter')return;
-    if(event.code==='KeyQ'&&['playing','skirmish'].includes(mode)){event.preventDefault();if(!event.repeat)sorcery?.cast();return;}
+    if(event.code==='KeyC'&&['playing','skirmish'].includes(mode)){event.preventDefault();if(!event.repeat)sorcery?.cast();return;}
     if(mode==='skirmish'){if(skirmish?.keydown(event))return;if(event.code==='Tab'||['Enter','Space'].includes(event.code)&&event.target?.closest?.('button'))return;event.preventDefault();if(!event.repeat&&practice?.state().active&&event.code==='KeyR')practice.retry();else if(!event.repeat&&(event.code==='Escape'||event.code==='Enter'&&skirmish?.snapshot().outcome)){if(practice?.state().active){if(event.code==='Enter')practice.advance();else practice.finish();}else if(event.code==='Enter')war.continue();else war.withdraw();}else keys.add(event.code);return;}
     if(event.code==='F8'){event.preventDefault();if(!event.repeat){if(mode==='developer')setMode('playing');else openDeveloper();}return;}
     if(event.code==='F5'){event.preventDefault();if(!event.repeat)save();return;}

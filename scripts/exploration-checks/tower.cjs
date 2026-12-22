@@ -156,6 +156,11 @@ async function checkTower({app, win, dir, errors, warTest, foodWorldTest, combat
     await waitReady();
     await win.webContents.executeJavaScript(`new Promise(resolve=>{const poll=()=>window.__EXPLORATION__.state().mode==='skirmish'?requestAnimationFrame(()=>requestAnimationFrame(resolve)):setTimeout(poll,50);poll();})`);
     fs.writeFileSync(path.join(dir,'combat-testing-camp.png'),(await win.webContents.capturePage()).toPNG());
+    if(process.argv.includes('--movement-controls-checks')){
+      const result=await win.webContents.executeJavaScript(`import('./src/dev/checks/combat-focus-smoke.js').then(m=>m.checkFocus(window.__EXPLORATION__))`);
+      fs.writeFileSync(path.join(dir,'movement-combat-controls.json'),JSON.stringify({result,errors},null,2));
+      console.log(JSON.stringify({result,errors},null,2));app.exit(errors.length?1:0);return true;
+    }
     if(trialMusic){
       win.webContents.setAudioMuted(true);
       const results=await win.webContents.executeJavaScript(`import('./src/dev/checks/trial-music-smoke.js').then(m=>m.check(window.__EXPLORATION__))`,true);

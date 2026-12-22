@@ -48,7 +48,7 @@ export function openOremindiEncounter({scene,world,actor,position,keys,yaw,kind=
     #oremindi-encounter [data-feedback]{min-height:42px;color:#f2d796}#oremindi-encounter meter{width:100%;height:12px}#oremindi-encounter [hidden]{display:none!important}
     </style>
     <div class="oc-status oc-card"><small>${rehearsal?'COMBAT REHEARSAL':'CHAPTER 3'} / OREMINDI</small><h2>${names[kind]}</h2><p data-objective></p><label>Health <meter data-health min="0" max="100"></meter></label><p data-forces></p><div data-controls><button data-strike>Strike (X / click)</button><button data-block>Hold to block (F)</button><button data-dodge>Dodge ready (Space)</button></div><p data-feedback role="status"></p><button data-pause>Help / pause (H / Esc)</button></div>
-    <div class="oc-help oc-card">WASD / arrows move · Click / X strike · Hold F to block · Space dodge · Q Fireball<br>T lock / unlock target · E next target · Right-drag camera · Fight on foot</div>
+    <div class="oc-help oc-card">WASD / arrows move · Click / X strike · Hold F to block · Space dodge · C Fireball<br>T lock / unlock target · Shift+T next target · Right-drag camera · Fight on foot</div>
     <div class="oc-modal oc-card" role="dialog" aria-modal="true" aria-label="Mountain encounter briefing"><small data-kicker></small><h2 data-title></h2><p data-copy></p><div data-actions></div></div>`;
   document.body.append(panel);const $=s=>panel.querySelector(s),modal=$('.oc-modal'),actions=$('[data-actions]');
   const focus=createCombatFocus({scene:root,world,yaw,canSee:(a,b)=>localSight(world,a,b),snapshot:model.snapshot,
@@ -66,7 +66,7 @@ export function openOremindiEncounter({scene,world,actor,position,keys,yaw,kind=
   function begin(){if(disposed||ended)return false;if(!started&&onStart()===false)return false;started=true;paused=false;modal.hidden=true;keys.clear();draw(0);return true;}
   function finish(){if(ended)return;ended=true;onEnd(state.outcome);beat=1.25;keys.clear();}
   function withdraw(){if(disposed||ended||!started)return false;state=model.withdraw();paused=false;modal.hidden=true;finish();return true;}
-  function pause(){if(ended)return;show('Read the ground','Use the moves Uguth taught you: click or X to strike, hold F to block, Space to dodge, and Q for Fireball. T locks or unlocks an opponent; E cycles targets. Rust attack footprints show committed strikes. Back away from broad axe cleaves and sidestep narrow chops. Staff guard softens frontal blows; flank a shield or counter during the green recovery opening. Green rings mark allies.');button(started?'Resume':'Enter the encounter',begin);button(started?'Withdraw and regroup':'Leave before the encounter',started?withdraw:onWithdraw);}
+  function pause(){if(ended)return;show('Read the ground','Use the moves Uguth taught you: click or X to strike, hold F to block, Space to dodge, and C for Fireball. T locks or unlocks an opponent; Shift+T cycles targets. Rust attack footprints show committed strikes. Back away from broad axe cleaves and sidestep narrow chops. Staff guard softens frontal blows; flank a shield or counter during the green recovery opening. Green rings mark allies.');button(started?'Resume':'Enter the encounter',begin);button(started?'Withdraw and regroup':'Leave before the encounter',started?withdraw:onWithdraw);}
   $('[data-pause]').onclick=pause;
   function fall(id,hp){if(!hp&&!fallen.has(id))fallen.set(id,elapsed);return Math.min(1,(elapsed-(fallen.get(id)??elapsed))/.65);}
   function paint(){const h=state.hero;$('[data-health]').value=h.hp;$('[data-health]').max=h.maxHp;
@@ -95,8 +95,8 @@ export function openOremindiEncounter({scene,world,actor,position,keys,yaw,kind=
     if(!won&&onRetry)button('Retry at full health',onRetry);
     button(rehearsal?'Return from rehearsal':'Continue to exploration',onContinue).focus();
   }
-  show(names[kind],kind==='ambush'?'Three orc raiders are closing on the investigation site. Defeat two; the last will break and flee. You must collect the proof separately after the fight.\n\nUse your Stillroom training: click or X strikes, hold F to block, Space dodges, and Q casts Fireball. T locks or unlocks an opponent; E chooses the next. Back away from broad axe cleaves; sidestep the narrower chop, then counter in the green recovery opening.':
-    'Four North Ibenwood rangers hold this terrace against eight orcs: raiders, armored warriors and the South Oremindi chief. The archers need room and a clear line; the swordsmen defend the upper approach. Uphill attackers move more slowly, and elevated arrows can clear a frontal shield.\n\nUse click / X to strike, hold F to block, Space to dodge, and Q for Fireball. T locks or unlocks an opponent; E chooses the next. Defeat the veteran chief and break the formation; remaining orcs may flee when their leader and comrades fall.');
+  show(names[kind],kind==='ambush'?'Three orc raiders are closing on the investigation site. Defeat two; the last will break and flee. You must collect the proof separately after the fight.\n\nUse your Stillroom training: click or X strikes, hold F to block, Space dodges, and C casts Fireball. T locks or unlocks an opponent; Shift+T chooses the next. Back away from broad axe cleaves; sidestep the narrower chop, then counter in the green recovery opening.':
+    'Four North Ibenwood rangers hold this terrace against eight orcs: raiders, armored warriors and the South Oremindi chief. The archers need room and a clear line; the swordsmen defend the upper approach. Uphill attackers move more slowly, and elevated arrows can clear a frontal shield.\n\nUse click / X to strike, hold F to block, Space to dodge, and C for Fireball. T locks or unlocks an opponent; Shift+T chooses the next. Defeat the veteran chief and break the formation; remaining orcs may flee when their leader and comrades fall.');
   button(watching?rehearsal?'Watch the rehearsal':'Watch the encounter':'Enter the encounter',begin).focus();button('Leave before the encounter',onWithdraw);draw(0);
   return {isOremindi:true,kind,snapshot:()=>({...model.snapshot(),started,paused,reviewing:shown,rehearsal,watching}),start:begin,pause,withdraw,
     reviewing:()=>shown,paused:()=>paused,settleResult(){},cameraTarget:focus.cameraTarget,manualCamera:focus.manual,focusId:focus.id,
@@ -116,7 +116,7 @@ export function openOremindiEncounter({scene,world,actor,position,keys,yaw,kind=
       return false;
     },
     tick(dt,active=true){if(disposed||!active||paused&&!ended)return;if(ended){if(!shown){elapsed+=dt;draw(dt);beat-=dt;if(beat<=0)result();}return;}
-      if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyX','KeyF','Space'].some(k=>keys.has(k))||clickAttack||clickDodge)watching=false;
+      if(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyX','KeyF','Space'].some(k=>keys.has(k))||clickAttack||clickDodge)watching=false;
       let input;if(!watching){
         const {forward:f,side:s}=getMovementInput(keys),a=yaw();
         input={x:-Math.sin(a)*f+Math.cos(a)*s,z:-Math.cos(a)*f-Math.sin(a)*s,focusId:focus.id(),attack:keys.has('KeyX')||clickAttack,block:keys.has('KeyF'),dodge:keys.has('Space')||clickDodge};

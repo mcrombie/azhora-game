@@ -1,5 +1,31 @@
 const frames=async(n=2)=>{for(let i=0;i<n;i++)await new Promise(requestAnimationFrame);};
 const key=code=>document.dispatchEvent(new KeyboardEvent('keydown',{code,bubbles:true}));
+export async function checkDiagonalControls(h){
+  const checks=[],assert=(value,label)=>{if(!value)throw new Error(label);checks.push(label);};
+  const saved=h.snapshot(),start=h.state().position,mana=h.sorcery?.state().mana;
+  const send=(code,type)=>document.dispatchEvent(new KeyboardEvent(type,{code,bubbles:true,cancelable:true}));
+  async function walk(codes){
+    await h.visit({x:start[0],y:start[1],z:start[2]});h.look({yaw:0});
+    for(const code of codes)send(code,'keydown');
+    for(let i=0;i<10;i++)h.step(.02);
+    for(const code of codes)send(code,'keyup');
+    const end=h.state().position,delta={x:end[0]-start[0],z:end[2]-start[2]};
+    h.step(.04);const released=h.state().position;
+    assert(Math.hypot(released[0]-end[0],released[2]-end[2])<1e-6,codes.join('+')+' stops on key release');
+    return delta;
+  }
+  const left=await walk(['KeyQ']),right=await walk(['KeyE']);
+  const wa=await walk(['KeyW','KeyA']),wd=await walk(['KeyW','KeyD']);
+  assert(left.x<-.1&&left.z<-.1,'Q moves forward-left through the real keyboard handler');
+  assert(right.x>.1&&right.z<-.1,'E moves forward-right through the real keyboard handler');
+  assert(Math.hypot(left.x-wa.x,left.z-wa.z)<1e-6,'Q matches W+A');
+  assert(Math.hypot(right.x-wd.x,right.z-wd.z)<1e-6,'E matches W+D');
+  assert(Math.abs(Math.hypot(left.x,left.z)-Math.hypot(right.x,right.z))<1e-6,'Both diagonals have the same speed');
+  assert(h.sorcery?.state().mana===mana,'Diagonal movement does not spend spell mana');
+  assert(!h.state().frameErrors.length,'No frame errors during keyboard movement');
+  await h.visit(saved.position);h.look(saved.camera);
+  return {checks,left,right};
+}
 export async function checkExploration(h){
   const checks=[],assert=(value,label)=>{if(!value)throw new Error(label);checks.push(label);console.log('EXPLORATION_CHECK '+label);};
   assert(h.state().mode==='playing','Exploration starts directly in play');

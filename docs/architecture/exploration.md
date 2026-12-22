@@ -18,7 +18,7 @@ current round, selected attributes, and militia weapon. Choose sword, spear, axe
 or mace plus shield for round four before starting.
 Hold **F** (or the Block button) to brace the staff: 55% less damage inside a
 120-degree frontal arc, with movement at 45% speed. Rear attacks and ground stomps
-bypass it. Release guard before striking or casting. **Q** casts the existing
+bypass it. Release guard before striking or casting. **C** casts the existing
 26-damage Fireball for 20 mana; mana regenerates after four seconds without a cast.
 The release gesture, melee swing, dodge and guard cannot overlap. The real
 projectile, damage and spell HUD are shared with the campaign. Briefings, Help and
@@ -119,6 +119,8 @@ Run `node scripts/launch.cjs --exploration --smoke-test --internal-review --expl
 | Action | Control |
 | --- | --- |
 | Walk | WASD, arrow keys, or Q/E for forward diagonals |
+| Fireball | C (when spells are available) |
+| Combat target | T locks/unlocks; Shift+T selects the next opponent |
 | Run | Hold Shift or Tab |
 | Jump | Space |
 | Turn the camera | Hold the right mouse button and drag |
@@ -130,6 +132,15 @@ Run `node scripts/launch.cjs --exploration --smoke-test --internal-review --expl
 | Developer travel and reveal panel | F8, or Developer in the HUD |
 | Land / dismount a developer mount | G |
 | Fullscreen | F11 or Alt+Enter |
+
+The keyboard checks below use isolated test profiles. The first compares real
+Q/E key events with W+A/W+D in the tower, including key release and unchanged
+mana. The second checks diagonal movement and Shift+T target cycling in combat.
+
+```sh
+node scripts/launch.cjs --exploration --world-war --smoke-test --internal-review --movement-controls-checks
+node scripts/launch.cjs --exploration --combat-testing --smoke-test --internal-review --movement-controls-checks
+```
 
 The map opens in Regions view and retains the existing geopolitical and stability layers. Those layers describe the existing opening setup; they are not a running simulation. Only visited territory is revealed. **Developer reveal all** is an explicit temporary override and does not add discoveries to the save. Chapter 1 links and the quest tab are absent from this build.
 

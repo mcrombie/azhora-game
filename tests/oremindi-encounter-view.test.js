@@ -77,7 +77,7 @@ test('computer control of a real chapter encounter is not mislabeled as a rehear
 test('Chapter 3 uses Stillroom target controls, manual movement, staff block, strike and dodge',t=>{
   const f=fixture(t,{watch:true}),v=f.view;v.start();v.keydown(key('KeyT'));
   assert.equal(v.snapshot().watching,false);assert.notEqual(v.focusId(),null);
-  const first=v.focusId();v.keydown(key('KeyE'));assert.notEqual(v.focusId(),first);
+  const first=v.focusId();v.keydown(key('KeyT',null,{shiftKey:true}));assert.notEqual(v.focusId(),first);
   v.keydown(key('KeyT'));assert.equal(v.focusId(),null,'T returns to free aim');
   const start=v.snapshot().hero;f.keys.add('KeyW');v.tick(1/60);f.keys.clear();assert(v.snapshot().hero.z<start.z);
   f.keys.add('KeyF');v.tick(1/60);assert(v.snapshot().hero.blocking);assert.equal(v.canCast(),false);
@@ -86,6 +86,22 @@ test('Chapter 3 uses Stillroom target controls, manual movement, staff block, st
   v.keydown(key('Space'));v.tick(1/60);assert(v.snapshot().hero.dodge>0);assert.equal(v.canCast(),false);f.keys.clear();
   v.keydown(key('KeyH'));assert(v.paused());const frozen=v.snapshot();v.tick(.1);assert.deepEqual(v.snapshot(),frozen);
   v.keydown(key('KeyH'));assert.equal(v.paused(),false);
+});
+
+test('Q/E remain diagonal movement keys during a watched Chapter 3 encounter',t=>{
+  const f=fixture(t,{watch:true}),v=f.view;v.start();
+  const deltas=[];
+  for(const [code,side] of [['KeyQ',-1],['KeyE',1]]){
+    const event=key(code),before=v.snapshot().hero;
+    assert.equal(v.keydown(event),false,'Target selection must not consume '+code);
+    assert(!event.prevented);f.keys.add(code);v.tick(1/60);f.keys.clear();
+    const after=v.snapshot().hero,dx=after.x-before.x,dz=after.z-before.z;
+    assert.equal(v.snapshot().watching,false,'Diagonal input takes control from the computer');
+    assert(dx*side>0&&dz<0,code+' moves forward and to the correct side');
+    assert.equal(v.focusId(),null,'Movement does not select a target');
+    deltas.push(Math.hypot(dx,dz));
+  }
+  assert(Math.abs(deltas[0]-deltas[1])<1e-6,'Left and right diagonals have the same speed');
 });
 
 test('Chapter 3 exposes the shared spell contract and freezes spells through briefings, help and results',t=>{

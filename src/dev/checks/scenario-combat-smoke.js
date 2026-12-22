@@ -22,15 +22,15 @@ export async function duelControls(a){
   press('KeyT');a.hold('KeyF',true);
   for(let i=0;i<600&&!fight(a).skill.staffBlocks;i++)a.step(1/60);
   s=fight(a);assert(s.hero.blocking&&s.skill.staffBlocks===1&&s.hero.hp>70&&s.hero.hp<100,'F reduces a real captain hit while allowing chip damage');
-  const mana=a.sorcery.state().mana;press('KeyQ');assert(a.sorcery.state().mana===mana,'Raised staff prevents simultaneous spell casting');
-  a.hold('KeyF',false);a.step(1/60);press('KeyQ');assert(a.sorcery.state().mana===mana-20,'Q spends the usual 20 mana in a campaign duel');
+  const mana=a.sorcery.state().mana;press('KeyC');assert(a.sorcery.state().mana===mana,'Raised staff prevents simultaneous spell casting');
+  a.hold('KeyF',false);a.step(1/60);press('KeyC');assert(a.sorcery.state().mana===mana-20,'C spends the usual 20 mana in a campaign duel');
   for(let i=0;i<90&&fight(a).hero.lastStrike?.kind!=='fireball';i++)a.step(1/60);
   s=fight(a);assert(s.hero.lastStrike?.kind==='fireball'&&s.guards[0].hp===174,'The actual Fireball deals 26 spell damage through captain armor');
   document.getElementById('world-skirmish-help').click();const before=fight(a).time,spell=JSON.stringify(a.sorcery.state());
-  for(let i=0;i<60;i++)a.step(1/60);press('KeyQ');
+  for(let i=0;i<60;i++)a.step(1/60);press('KeyC');
   assert(fight(a).time===before&&JSON.stringify(a.sorcery.state())===spell,'Help pauses both melee and magic');
   document.getElementById('world-skirmish-help').click();await capture();
-  return {checks:['Captain stats and armor match the shared veteran system','F guards, Q casts, guard/cast exclusion and Help pause work in the campaign'],hp:s.hero.hp,captain:s.guards[0].combat};
+  return {checks:['Captain stats and armor match the shared veteran system','F guards, C casts, guard/cast exclusion and Help pause work in the campaign'],hp:s.hero.hp,captain:s.guards[0].combat};
 }
 export async function duelResult(a){
   const s=await finish(a);assert(s.guards[0].yielded,'Duel still yields instead of killing the captain');

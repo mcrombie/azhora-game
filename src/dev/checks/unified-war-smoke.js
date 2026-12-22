@@ -49,7 +49,7 @@ export async function openingTower(a){
   await a.visit({...TOWER_DOOR,z:TOWER_DOOR.z-1});key('KeyF');assert(a.tower.state().inside&&!a.tower.state().briefed,'The tower exit remains locked until Taleth asks for a side');
   await a.visit({...TALETH_SPOT,z:TALETH_SPOT.z+2});key('KeyF');assert(a.state().mode==='briefing','Taleth opens the real introduction');hold(a,'Reading Taleth');
   const before=JSON.stringify(campaign(a));click('tower-training-start');await until(()=>a.state().mode==='training','Taleth offers Stillroom practice in the unified campaign',30000);
-  const practice=a.training;const lesson=document.querySelector('[data-training-lesson="fireball"]');assert(lesson,'The fireball lesson is available');lesson.click();key('KeyQ');ticks(a,100);
+  const practice=a.training;const lesson=document.querySelector('[data-training-lesson="fireball"]');assert(lesson,'The fireball lesson is available');lesson.click();key('KeyC');ticks(a,100);
   assert(practice.state().phase==='complete'&&practice.state().stats.fireballHits>0,'The real training fireball completes its lesson');
   assert(JSON.stringify(campaign(a))===before&&clock(a).elapsedSeconds===0&&!a.tower.state().exteriorLoaded,'Training changes no food, campaign time or outdoor loading');practice.exit();
   await a.visit({...TALETH_SPOT,z:TALETH_SPOT.z+2});key('KeyF');confirmTowerCampaign(a,'west');

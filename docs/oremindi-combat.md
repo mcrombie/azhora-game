@@ -9,9 +9,9 @@ come from the same profiles used in the one-on-one trials.
 The November 1, 2026 correction connects the missing presentation adapters:
 
 - `encounter-view.js` uses the shared `createCombatFocus` controller: T locks or
-  unlocks, E cycles, and manual camera movement temporarily releases tracking.
+  unlocks, Shift+T cycles, and manual camera movement temporarily releases tracking.
   X/click attacks, held F blocks, Space dodges, and H opens combat help.
-- Chapter 3 creates the same `createFireballHost` used by combat practice. Q
+- Chapter 3 creates the same `createFireballHost` used by combat practice. C
   spends the normal mana cost and launches a physical projectile. Both wrapper
   layers expose targeting, cast eligibility, cast commitment, and damage hooks.
 - Briefings, help, retreat aftermath, and reports suspend spells. Late hits

@@ -8,7 +8,7 @@ export const COMBAT_LESSONS=Object.freeze([
   {id:'dodge',opponent:'wolf',name:'Evade and counter',
     instruction:'Press T to follow the wolf. When it crouches, use direction + Space to dodge sideways. Close in and strike during its recovery.',goals:[['dodges',1,'Attacks dodged'],['dodgeCounters',1,'Counters after a dodge']]},
   {id:'fireball',opponent:'bramble-goblin',name:'Cast Fireball',passive:true,
-    instruction:'Leave room between you and the goblin, face it (T helps), then press Q. Land a Fireball. Each cast costs 20 mana; recovery starts after four seconds.',goals:[['fireballHits',1,'Fireballs landed']]},
+    instruction:'Leave room between you and the goblin, face it (T helps), then press C. Land a Fireball. Each cast costs 20 mana; recovery starts after four seconds.',goals:[['fireballHits',1,'Fireballs landed']]},
   {id:'militia',opponent:'militiaman',name:'Ready for the Lizeemi War',
     instruction:'Defeat a militiaman using what you learned. His shield stops frontal staff hits. Bait an attack, evade and counter, flank him, or use Fireball. This is the final training test.',goals:[['victories',1,'Militiaman defeated']]},
 ].map(lesson=>Object.freeze(lesson)));

@@ -33,21 +33,21 @@ export async function mage(a){
   return capture(a);
 }
 export async function troll(a){
-  await start(a,COMBAT_TRIALS.findIndex(t=>t.id==='regenerating-troll'));a.step(1/60);press('KeyT');press('KeyQ');stepUntil(a,s=>s.guards[0].burnRemaining>0);
+  await start(a,COMBAT_TRIALS.findIndex(t=>t.id==='regenerating-troll'));a.step(1/60);press('KeyT');press('KeyC');stepUntil(a,s=>s.guards[0].burnRemaining>0);
   assert(a.sorcery.state().mana===80&&fight(a).guards[0].hp===174,'A real staff-launched Fireball damages the troll and suppresses healing');
   const hp=fight(a).guards[0].hp;for(let i=0;i<180;i++){a.hold('KeyF',true);a.step(1/60);}
   assert(fight(a).guards[0].hp===hp&&fight(a).guards[0].burnRemaining>2,'Healing stays stopped after the impact effect ends');
   return capture(a);
 }
 export async function knight(a){
-  await start(a,COMBAT_TRIALS.findIndex(t=>t.id==='undead-knight'));a.step(1/60);press('KeyT');press('KeyQ');
-  stepUntil(a,()=>!a.sorcery.state().shots.length&&a.sorcery.state().cooldown===0);press('KeyQ');
+  await start(a,COMBAT_TRIALS.findIndex(t=>t.id==='undead-knight'));a.step(1/60);press('KeyT');press('KeyC');
+  stepUntil(a,()=>!a.sorcery.state().shots.length&&a.sorcery.state().cooldown===0);press('KeyC');
   stepUntil(a,s=>s.guards[0].hp<=138);a.hold('KeyF',true);stepUntil(a,s=>s.guards[0].phase==='restore');
   assert(a.testHero.group.parent.getObjectByName('Knight restoration ritual').visible,'Restoration has visible violet bindings');
   return capture(a);
 }
 export async function interruptAndFinish(a){
-  window.dispatchEvent(new Event('focus'));a.hold('KeyF',false);a.step(1/60);press('KeyQ');stepUntil(a,s=>s.guards[0].interruptions>0);
+  window.dispatchEvent(new Event('focus'));a.hold('KeyF',false);a.step(1/60);press('KeyC');stepUntil(a,s=>s.guards[0].interruptions>0);
   assert(fight(a).guards[0].restorations===0,'Real Fireball interrupts restoration before it heals');
   // A fresh, full-health final opponent must also remain beatable without magic.
   press('KeyR');document.getElementById('combat-trial-start').click();

@@ -69,8 +69,8 @@ export async function fireballReady(a){
   lesson(a,'fireball');await frame();return {checks:[...checks],training:state(a),render:a.renderStats()};
 }
 export async function fireball(a){
-  lesson(a,'fireball');const mana=state(a).sorcery.mana;key('KeyQ');
-  assert(state(a).sorcery.mana<mana,'Q spends the training copy of fireball mana');
+  lesson(a,'fireball');const mana=state(a).sorcery.mana;key('KeyC');
+  assert(state(a).sorcery.mana<mana,'C spends the training copy of fireball mana');
   for(let i=0;i<150&&state(a).phase!=='complete';i++)a.step(.04);
   assert(state(a).phase==='complete'&&state(a).stats.fireballHits>=1,'A real fireball projectile reaches the target and completes its lesson');
   unchanged(a,initialCampaign,'Fireball practice');
@@ -122,7 +122,7 @@ export async function returnAndRepeat(a){
 export async function committed(a){
   await talk(a);click('tower-allegiance-west');click('tower-next');
   assert(a.tower.state().briefed&&a.war.state().campaignSide==='west','The normal Taleth choice still commits West after training');
-  await talk(a);const before=campaign(a),at=position(a);await enter(a);lesson(a,'fireball');key('KeyQ');ticks(a,120);unchanged(a,before,'Training during a committed war');leave(a);
+  await talk(a);const before=campaign(a),at=position(a);await enter(a);lesson(a,'fireball');key('KeyC');ticks(a,120);unchanged(a,before,'Training during a committed war');leave(a);
   assert(position(a)===at&&a.tower.state().briefed&&a.war.state().campaignSide==='west','Training returns to the committed tower with allegiance intact');
   assert(a.save().ok,'The committed campaign still saves after training');
   await frame();return {checks:[...checks],tower:a.tower.state()};

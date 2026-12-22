@@ -47,7 +47,7 @@ export function createTrainingModel({move=(body,dx,dz)=>({x:body.x+dx,z:body.z+d
       const distance=Math.hypot(s.hero.x-s.guards[0].x,s.hero.z-s.guards[0].z);
       return distance>2.7?'Move close to the blue apparition with WASD. Within staff reach, face it and press X or click to strike. It will not attack you.':`Press X or click to strike. T locks your facing onto the target. Land ${2-stats.staffHits} more ${stats.staffHits?'strike':'strikes'}.`;
     }
-    if(lesson.id==='fireball')return 'Face the apparition and press Q to cast. T locks onto it. Your fireball travels through the air, costs 20 mana, and has a limited range. This apparition will not attack.';
+    if(lesson.id==='fireball')return 'Face the apparition and press C to cast. T locks onto it. Your fireball travels through the air, costs 20 mana, and has a limited range. This apparition will not attack.';
     return dodgeLesson(s,lesson.id==='practice').text;
   }
   function snapshot(){

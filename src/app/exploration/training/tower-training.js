@@ -130,8 +130,8 @@ export function createTowerTraining({onExit,canvas,keys=new Set(),notice=()=>{}}
     event.preventDefault();
     if(event.repeat)return true;
     if(event.code==='Escape')togglePause();
-    else if(event.code==='KeyQ')cast();
-    else if(event.code==='KeyT'||event.code==='KeyE')toggleFocus();
+    else if(event.code==='KeyC')cast();
+    else if(event.code==='KeyT')toggleFocus();
     else if(event.code==='KeyR'&&model.snapshot().lesson)selectLesson(model.snapshot().lesson);
     else if(event.code==='Enter'&&model.snapshot().phase==='complete'&&model.snapshot().next)selectLesson(model.snapshot().next);
     else if(event.code==='KeyF'&&state().nearPortal)exit();

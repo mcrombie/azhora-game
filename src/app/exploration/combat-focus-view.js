@@ -4,7 +4,7 @@ import {writeHud} from './hud-write.js';
 
 export function createCombatFocus({scene,world,yaw,canSee,snapshot,controlsHost=null,onChoose=()=>{}}){
   const group=document.createElement('div');group.id='combat-focus';
-  group.innerHTML='<div><button id="combat-focus-toggle" aria-pressed="false">Lock target (T)</button><button id="combat-focus-next">Next (E)</button><button id="combat-focus-commander" hidden>Target captain</button></div><small></small>';
+  group.innerHTML='<div><button id="combat-focus-toggle" aria-pressed="false">Lock target (T)</button><button id="combat-focus-next">Next (Shift+T)</button><button id="combat-focus-commander" hidden>Target captain</button></div><small></small>';
   if(controlsHost)controlsHost.append(group);else document.getElementById('world-skirmish-actions').after(group);
   const toggle=group.querySelector('#combat-focus-toggle'),next=group.querySelector('#combat-focus-next'),label=group.querySelector('small');
   const captain=group.querySelector('#combat-focus-commander');
@@ -32,7 +32,7 @@ export function createCombatFocus({scene,world,yaw,canSee,snapshot,controlsHost=
     id:()=>id,
     manual(){manual=2;},
     cameraTarget(){const s=snapshot();return manual>0||s.outcome?null:target(s)??null;},
-    keydown(e){if(!['KeyT','KeyE'].includes(e.code))return false;e.preventDefault();if(!e.repeat)choose(e.code==='KeyE');return true;},
+    keydown(e){if(e.code!=='KeyT')return false;e.preventDefault();if(!e.repeat)choose(e.shiftKey===true);return true;},
     update(s,dt,paused=false){
       manual=Math.max(0,manual-dt);sightClock+=dt;let g=target(s);
       if(id!==null&&(!aliveTarget(g)||s.outcome||Math.hypot(g.x-s.hero.x,g.z-s.hero.z)>FOCUS_RANGE)){id=null;g=null;status='Target lost / T to choose another';}
